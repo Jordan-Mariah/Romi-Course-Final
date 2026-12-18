@@ -5,6 +5,7 @@ body {
   padding: 0 20px;
   line-height: 1.6;
 }
+
 h1, h2, h3 { color: #243f52; }
 h2 { border-bottom: 1px solid #ccc; }
 img, video { max-width: 100%; height: auto; }

@@ -18,9 +18,14 @@ All files are listed in ________ and were transfered from our Final_Old_new shar
 | `tasksensor.py`, `taskimu.py`: Publishes the course line and IMU measurements |
 | `taskbump.py`, `taskbutton.py`: Indicates cotact with the wall, stop latch, and starting|
 | `driver.py`, `encoder.py`, `IMU.py`, `line_sensor.py`: Hardware motor, encoder, IMU, and line senor drivers|
-| `PIDcontroler.py`: Feedback control values|
-|`tshare.py`: shares class set we can share values between classes- done via main
-| `line_calibration.py`, `IMU_calibration.py`: saves loaded sensor calibration for IR sensor and IMU|
+| `PIDcontroler.py`: Creates PIcontroller with feedforward style controll|
+| `observer.py`:Motor state observer used in testing but final course implimentation used encoder based velocity feedback|
+|`tshare.py`: shares class set we can share values between classes- done via main| 
+| `line_calibration.py`, `IMU_calibration.py`: validate and saves loaded sensor calibration for IR sensor and IMU|
+| `profiler_at_home.py`: print scheduler when memory allocation errors block 4305 scheduler|
+| `taskuser.py`:provides user interface controll via serial. Is currently not scheduled in main for the final implimentation|
+| `sensor_data.py`:type checking for data dictionary|
+| `maneuver_request.py`: defines the type of each request value for ease of constucting final course|
 
 ## Needed Hardware
 -Pololu drive chassis for Romi with 2 geared DC motors, quadrature encoders, and motor drivers [add motor/driver model numbers].
@@ -31,8 +36,8 @@ All files are listed in ________ and were transfered from our Final_Old_new shar
 - USB to USB- B macro comms cable and a serial terminal such as PuTTY for communication between Romi and serial terminal
 
 ## Needed Firmware
-- All application modules, including `maneuver_request.py` and `sensor_data.py`.
-- Compatible `cotask.py`, `observer.py`, and `discrete_pi.py` modules. These are imported even when their optional features are not selected.
+- All modules listed in the Main files
+- `cotask.py`should be provided by instructor as installed micropython firmware
 
 
 ## Pin connections
@@ -45,25 +50,25 @@ The MCU pin mapping is shown for connection of the Nucleo STM32L476RG to drivers
 | PB4: Right motor driver sleep/enable (SLP) |
 | PA9: Right motor driver direction (DIR) |
 | PA8: Right motor driver PWM |
-| PA15: Left encoder channel A |
-| PB3: Left encoder channel B |
-| PC6: Right encoder channel A |
-| PC7: Right encoder channel B |
-| PB10: IMU I2C clock (SCL) |
-| PB11: IMU I2C data (SDA) |
-| PA0: Reflectance sensor channel 1 |
-| PA1: Reflectance sensor channel 2 |
-| PA4: Reflectance sensor channel 3 |
-| PA6: Reflectance sensor channel 4 |
-| PA7: Reflectance sensor channel 5 |
-| PB0: Reflectance sensor channel 6 |
-| PB1: Reflectance sensor channel 7 |
-| PC0: Reflectance sensor channel 8 |
-| PC1: Reflectance sensor channel 9 |
-| PC2: Reflectance sensor channel 10 |
-| PC3: Reflectance sensor channel 11 |
-| PC4: Reflectance sensor channel 12 |
-| PC5: Reflectance sensor channel 13 |
+| PA15: Left encoder channel(ch.) A |
+| PB3: Left encoder ch. B |
+| PC6: Right encoder ch. A |
+| PC7: Right encoder ch. B |
+| PB10: IMU I2C clock(SCL) |
+| PB11: IMU I2C data(SDA) |
+| PA0: Reflectance sensor ch. 1 |
+| PA1: Reflectance sensor ch. 2 |
+| PA4: Reflectance sensor ch. 3 |
+| PA6: Reflectance sensor ch. 4 |
+| PA7: Reflectance sensor ch. 5 |
+| PB0: Reflectance sensor ch. 6 |
+| PB1: Reflectance sensor ch. 7 |
+| PC0: Reflectance sensor ch. 8 |
+| PC1: Reflectance sensor ch. 9 |
+| PC2: Reflectance sensor ch. 10 |
+| PC3: Reflectance sensor ch. 11 |
+| PC4: Reflectance sensor ch. 12 |
+| PC5: Reflectance sensor ch. 13 |
 | PC8: Right bump input |
 | PC9: Left bump input |
 | PC13: Onboard blue start/reset button |
@@ -86,9 +91,7 @@ This encapsualtes all Nucleo connections used for our project
 - Keep the Romi connected via serial. Press ctr+c in the serial terminal to restart the program or ctrl+d in the the serial terminal to restart. 
 - If a fault latch stops the Romi then hold the user button for 2 seconds to restart or powercycle the Romi for a full restart. 
 
-## Notes
-The course strategy uses fixed distances and absolute IMU headings, so starting orientation, calibration, and wheel traction affect performance. See the portfolio for verified course results and remaining limitations.
-
 Team members: Maddox Wintzer, Jordan Reichhardt
-Site source and republishing instructions: **[add ]**
-External code credits: **[add]**
+
+Credits: 
+[1] C. Refvem, “ME 4305 course notes.” Accessed: Dec. 18, 2026. [Online]. Available: https://charlierefvem.github.io/ME4305/
