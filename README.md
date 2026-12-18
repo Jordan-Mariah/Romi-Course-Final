@@ -28,11 +28,11 @@ All files are listed in ________ and were transfered from our Final_Old_new shar
 | `maneuver_request.py`: defines the type of each request value for ease of constucting final course|
 
 ## Needed Hardware
--Pololu drive chassis for Romi with 2 geared DC motors, quadrature encoders, and motor drivers [add motor/driver model numbers].
+-Pololu drive chassis for Romi with 2 geared DC motors, quadrature encoders, and motor drivers
 - STM32L476RG Nucleo microcontrolle run with micropython and pyb imports
-- Pololu QTR-series 13-channel analog reflectance sensor array [confirm exact model].
+- Pololu QTR-series 13-channel analog reflectance sensor array
 - Bosch BNO055 IMU 
-- Left and right mechanical bump-switch for Romi/TI-RSLK MAX with left (#3673) switches and right (#3674) switches.
+- Left and right mechanical bump-switch for Romi/TI-RSLK MAX with left (#3673) switches and right (#3674) switches
 - USB to USB- B macro comms cable and a serial terminal such as PuTTY for communication between Romi and serial terminal
 
 ## Needed Firmware
