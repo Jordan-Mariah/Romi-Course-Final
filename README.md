@@ -1,6 +1,6 @@
 # ME 4305 — Romi Robot Final Project
 
-[View the ME 4305 project portfolio]()
+[View the ME 4305 project portfolio](https://jordan-mariah.github.io/Romi-Course-Final/)
 This portfolio includes a course diagram, theory and implimentation including notable firmware architecture, the main project task diagrma and releavant state disgrams for the final course implimentation. 
 
 ## About the project
