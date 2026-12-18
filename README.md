@@ -78,7 +78,7 @@ The MCU pin mapping is shown for connection of the Nucleo STM32L476RG to drivers
 This encapsualtes all Nucleo connections used for our project
 
 ## Setup and running
-1. Install requires Micropython firmware for nucleo (cotask...)
+1. Install requires Micropython firmware for nucleo (cotask...).
 2. Check the pin confgurations for POWER, all of the drivers, and sensors before turning Romi on. 
 3. Copy the application modules to the board including main.py. These will need to be reuploaded or changed dirrectly through D:\drive durring testing.
 4. Connect putty to the serial port by checking your usb comm port number in device manager and matching putty setting to that. This is only needed for testing and tunign if connected to the serial port and using TaskUser testing interface. Currently the selected track share in main is configured for "course" running and the TaskUser is not connected.
