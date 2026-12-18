@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ME 4305 Romi Portfolio</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h1>ME 4305 Romi Portfolio</h1>
+  <img src="Romi_for_portfolio.png" alt="Front view of our Romi robot" style="filter: grayscale(100%);">
+  <p><a href="https://github.com/Jordan-Mariah/Romi-Course-Final">Project repository on GitHub</a></p>
+  <p>Welcome to my Romi Robot Portfolio! Throughout this ME 4305, I (Jordan Reichhardt) and my lab partner Maddox Wintzer programmed the STM32 Nucleo-L476RG controlling our Romi. We began by building simple encoder and motor drivers that could be used to coordinate movement between the left and right motors. We then implemented a user interface that allowed us to test more complex programs, including PI control and the integration of an IMU and IR sensor, more easily. This portfolio is centered around the implementation and results of Romi control for a final course. Throughout this course we use the reflectance array sensors to line-follow a track, the IMU heading to turn at a predetermined angle, and bump switches to detect our Romi hitting a wall within the course.</p>
+  <h2>Project Strategy:</h2>
+  <h3>Overview:</h3>
+  <p>Throughout labs prior to the final course implementation, the maneuvers that Romi carries out were controlled by the user via a TaskUser implementation. The course execution, however, is controlled autonomously and thus does not have input from the user. Instead, we made a new task named TaskCourse to test and coordinate all of the movements required on the track. The course uses 4 predefined movements that are shared between TaskManeuver and Taskcourse. The course then carries out these movements in a sequence that fits the required distances and turning headings needed to follow the line and avoid obstacles on the course. Our course is displayed in figure 1. This course illustrates all 13 individual states we implemented in TaskCourse. The individual states are also illustrated within our TaskCourse State diagram.</p>
+  <img src="media/course.png" alt="Figure 1: Course and sequence of events">
+  <p>Figure 1: Course and sequence of events</p>
+  <p>Table 1: Course sequence events</p>
+  <table>
+    <tr><th>State</th><th>Substates / actions within the state</th><th>Condition to move to next state</th></tr>
+    <tr style= "color: #444444;">
+      <td>S0: Idle</td><td>Wait for the use B1 start button.</td><td>B1 start_event == True.</td>
+    </tr>
+    <tr style= "color: #963cb5;">
+      <td>S1: Pre-lane</td><td>Follow line.</td><td>Encoder distance &gt;= 40 cm.</td>
+    </tr>
+    <tr style= "color: #206db0;">
+      <td>S2: Lane change</td><td>Turn to requested 30° heading.<br>Catch the next lane.</td><td>Line is detected after lane change</td>
+    </tr>
+    <tr style="color: #995c00;">
+      <td>S3: Garage approach</td><td>Follow line toward garage then stop at all white.</td><td>Distance &gt; =20 cm all-white sensor == True.</td>
+    </tr>
+    <tr style="color: #c52f35;">
+      <td>S4: Garage entry</td><td>Turn to 90°.<br>Drive forward 16.5 cm.<br>Turn to 180°.</td><td>Entry sequence complete &amp; absolute heading is 175–185°.</td>
+    </tr>
+    <tr style= "color: #b52865;">
+      <td>S5: Garage traverse</td><td>Blind drive toward wall and check bump sensors continuosly.<br>Stop when bump occurs.</td><td>Software-debounced bump press is detected.</td>
+    </tr>
+    <tr style= "color: #7346bc;">
+      <td>S6: Garage exit</td><td>Back up 3 cm.<br>Turn to 90°.<br>Follow the line toward the T .</td><td>Reflectance array detects all black at the T.</td>
+    </tr>
+    <tr style= "color: #206db0;">
+      <td>S7: Cup move</td><td>Stop and turn to 0°.<br>Drive forward 38.5 cm then reverse 38.5 cm.<br>Turn to 90° and drive forward 12.5 cm, then turn to 180°.</td><td>Cup sequence completed and absolute heading is 175–185°.</td>
+    </tr>
+    <tr style= "color: #168094;">
+      <td>S8: Loop first half</td><td>Follow line.</td><td>IMU heading switching from 359 to 0 indicates the second half of the loop.</td>
+    </tr>
+    <tr style= "color: #287b32;">
+      <td>S9: Loop second half</td><td>Continue line following.</td><td>IMU absolute heading is greater than 177°.</td>
+    </tr>
+    <tr style= "color: #796052;">
+      <td>S10: Slalom approach</td><td>Blind drive across the gap.<br>Begin line following when line found.</td><td>Gap cleared and line detected.</td>
+    </tr>
+    <tr style= "color: #c52f35;">
+      <td>S11: Slalom</td><td>Follow line through the slalom.</td><td>Reflectance array detects all white.</td>
+    </tr>
+    <tr style= "color: #b24b00;">
+      <td>S12: Reverse park</td><td>Reverse 38 cm at an absolute heading of 45° to return to the course start checkpoint.</td><td>Stoped and park.</td>
+    </tr>
+    <tr style="color: #444444;">
+      <td>S13: Victory dance</td><td>Play the video to find out</td><td>none course complete</td>
+    </tr>
+  </table>
+  <h3>Sequence of events:</h3>
+  <p>Romi begins the course by line-following for 40 cm from the marked starting position. It then completes a lane change simply implemented by turning at a tuned heading and beginning line following to catch the next lane. Then the line following brings Romi to the start of the garage state, at which point it stops when the reflectance array sensors detect all white. Immediately after this stop, Romi turns slightly right to an absolute 90-degree heading so that is is aligned entering the garage. Then Romi drives forward 16.5 cm and then turns to an absolute 180- degree heading. Romi then blindly drives while continuously checking the bump sensors for a software-debounced press. Once the press flag is true, Romi stops back up 3 cm and turns to an absolute 90 degrees so that it can catch the line leading into the T that marks the beginning of the cup push state. To enter the cup push state, Romi continuously checks for an all-black sensor line, then stops and rotates to an absolute 0 degrees. To complete the cup push, Romi blind drives 38.5 cm forward and then 38.5 cm in reverse, at which point it turns to an absolute 90 degrees, drives forwards 12.5 cm, and then turns to an absolute 180 degrees to align with the line starting the loop-d-loop. Romi utilizes IMU heading to determine whether it is in the first or second half of the loop. In the second loop, once the IMU absolute heading is greater than 177 degrees, Romi exits the second loop-d-loop stat and begins a slalom approach where it blind drives until hitting a line at which point it begins line following again. Romi then lines follows through the slalom until detecting all white at the end of the turn. At this point Romi blin reverses 38 cm at an absolute angle of 45 degrees until it is recentered over its starting position on the course.</p>
+  <h2>Theory and implementation:</h2>
+  <h3>Task Structure and Shared Data Communications:</h3>
+  <p>We have separate tasks for our course sequence, maneuver executions, sensor acquisition, and motor control, along with more isolated class structures that control the individual bump sensors, B1 user button, IMU, and IR sensors. Also notably, we used the user interface for testing, but it was not implemented in the final wireless autonomous course runs. Each individual task is scheduled byt he scheduler in main and yields back to the scheduler for coordination of tasks. The task course strings together the sequence of actions required to complete the entire course. This sequence is composed of individual maneuvers defined in TaskManeuver, including Line Follow, Blind Drive Forward and Reverse, Stop, and Point at Angle. Ultimately the course task determines what maneuver must happen at each distance and checkpoint in the course, whereas the maneuver task translates these requested actions into left and right wheel movements.</p>
+  <h3>Notable code structure:</h3>
+  <pre><code>def request_maneuver(self, mode:Literal[&quot;line follow&quot;, &quot;stop&quot;, &quot;lane change&quot;,
+&quot;blind drive&quot;, &quot;angle point&quot;], distance:float=0, angle:int=0, speed:int=0, omega=0.0):
+        &quot;&quot;&quot;increment ID and publish request.&quot;&quot;&quot;
+
+        self.request_id += 1
+
+       self.maneuver_request[&quot;mode&quot;] = mode
+        self.maneuver_request[&quot;distance&quot;] = distance
+        self.maneuver_request[&quot;angle&quot;] = angle
+        self.maneuver_request[&quot;speed&quot;] = speed
+        self.maneuver_request[&quot;omega&quot;] = omega
+        self.maneuver_request[&quot;request_id&quot;] = self.request_id</code></pre>
+  <p>Figure 2: Shared request dictionary</p>
+  <p>The shared request dictionary allows for communication of desired mode, distance, angle, speed, turning rate, and request id between the task course and the task maneuver. This is done through our request_maneuver() method, which allows specific parameters of movement to be set in taskcourse for each state and substrate of the course and then shared for each given maneuver. The mode contains shared strings that are checked within TaskManeuver to determine the requested maneuver operation. Each of the distance angle and speed parameters is implemented in task maneuver or used as a conditional to check when a state ends in TaskCourse. Then the ID allows Maneuver to track whether a request is new. This is important for requests with the same mode stacked on one another. Ultimately this form of communication between Task Maneuver and Task Course allows us to easily communicate between two tasks that are separated for course sequencing and motion control.</p>
+  <h3>State Transitions</h3>
+  <p>The course uses a state diagram with both major states for each main part of the course and substates for smaller movements. This way an entire maneuver, such as entering the garage, turning 90 degrees to the right, bumping the wall, backing up, turning left, and exiting the garage, can be encapsulated by a single state. The individual states also allow us to distinguish shares between states. For example, within the garage, the Romi uses the bump sensor to initiate a stop that allows for the maneuvers leading into the garage exit. In all other states the bumpSensor makes an emergency stop flag true, which stops the motors in the case of a runaway Romi. This allows for safe testing.</p>
+  <pre><code># Line-following state:
+new_curve = self.line_PI.next_output(0, line_position)
+self.set_targets_curve(self.starting_speed, new_curve)
+
+# Inside set_targets_curve():
+speed_cm = speed * self.WHEEL_RADIUS
+omega = speed_cm * curvature
+self.set_targets_rot(speed, omega)
+
+# Inside set_targets_rot():
+left_target_cm = speed_cm - (omega * self.TRACK_WIDTH)
+right_target_cm = speed_cm + (omega * self.TRACK_WIDTH)
+
+left_target_rad = left_target_cm / self.WHEEL_RADIUS
+right_target_rad = right_target_cm / self.WHEEL_RADIUS
+self.set_targets(left_target_rad, right_target_rad, mode)</code></pre>
+  <p>Figure 3: Notable Line Following Code</p>
+  <p>The Line Following maneuver occurs within state 2 of TaskManeuver and relies on various methods within TaskManeuver. Within run(), the state compares the line centroid position with a target value of 0, indicating a line centered below Romi. Then, based on the current position of the line, a new curve target is set and passed to the set_targets_curve() method in conjunction with the requested forward speed. The set_targets_cure() calculates the turning rate and calls set_targets_rot(), which sets the left and right target rotation speeds through set_targets(), which is tracked by the motor task. Ultimately the line-follow task uses feedback from the IR sensors to change both the left and right wheel speeds based on the requested speed and required line-following behavior.</p>
+  <pre><code>measured_velocity = self.actual_velocity.value
+
+voltage = self.pid.next_output(target_rad_s, measured_velocity)
+voltage = max(
+    -self.battery_voltage,
+    min(self.battery_voltage, voltage)
+)
+
+duty_percent = 100 * voltage / self.battery_voltage
+applied_effort = self.motor.set_effort(
+    duty_percent * self.driver_sign
+)</code></pre>
+  <p>Figure 4: Motor Feedback Control</p>
+  <p>Both the left and right wheels have their own feedback controllers, which compare the requested angular velocity and the encoder velocity estimates. The scripted implementation uses a feedforward PI controller to calculate the motor voltage needed to adjust the current velocity estimate from the encoder to the requested velocity. The voltage is limited to the range of the battery voltage and converted into a negative or positive PWM duty cycle. The driver sign indicates a forward (positive) or reverse (negative) wheel speed request. Then encoder measurements update feedback so the PI control can bring the measured velocity estimates closer to the requested velocity.</p>
+  <h2>Diagrams and Evidence</h2>
+  <img src="media/task-diagram.png" alt="Figure 5: Romi Final Task Diagram">
+  <p>Figure 5: Romi Final Task Diagram</p>
+  <p>The final task diagram indicates how the main connects to the course control, individual maneuvers, and feedback from each of the sensors. The priority and period of each task as registered with the scheduler are also displayed for each task. When operating the course, it requests different maneuvers from TaskManeuver through the maneuver_request dictionary. The maneuver task then sends an ID and completion status back to the task course via the maneuver status dictionary. The maneuver task sends separate speed targets for the left and right motors depending on the maneuver state to accomplish the turn or straight driving maneuver. Then the line sensor and IMU change a shared sensor data dictionary. This data is used in both TaskCourse and TaskManeuver. Bump sensors set the stop latch, and the user button press sets a start_event flag true.</p>
+  <img src="media/taskcourse-fsm.png" alt="Figure 6: TaskCourse state diagram">
+  <p>Figure 6: TaskCourse state diagram</p>
+  <p>The task course is organized into states based on the main steps of the course depicted in Figure 1. Each main state throughout TaskCourse is also listed in Table 1. Each of the states requires a motion threshold, such as a distance &gt; 40 cm, to be met or a monitored condition, such as a white sensor detection, to advance. The conditions for advancement are based on encoder distance, IMU, IR sensor, bump sensor, and B1 user button measurements or simple binary voltage levels. The garage entry, for example, requires that the ROMI have travelled at</p>
+  <p>least 20 cm in the garage approach state and that the IR sensor detects all white, indicating the loss of line at the start of the garage state.</p>
+  <img src="media/taskmaneuver-fsm.png" alt="Figure 7: TaskManeuver state diagram">
+  <p>Figure 7: TaskManeuver state diagram</p>
+  <p>TaskManeuver takes requests from Taskcourse and translates them into individual wheel velocity commands for both the left and right motors. The four behaviors commanded and stated in TaskManeuver are FOLLOW_LINE, BLIND_DRIVE, POINT_AT_ANGLE, and STOP_MOTOR. These behaviors are strung together through individual states and substates to complete the track. Within-line following a PI controller converts curvature to turning rate and adjusts both left and right wheel speeds through their individual motor tasks to match the requested speed. Blind driving uses IMU feedback to adjust for blind driving drift, which is a result of imperfect motor dynamics between the left and right motors. The point at angle relies on heading measurements to turn the heels at equal and opposite speeds until the desired wheel heading is reached.</p>
+  <img src="media/taskmotor-fsm.png" alt="Figure 8: TaskMotor state diagram">
+  <p>Figure 8: TaskMotor state diagram</p>
+  <p>There are two instances of Taskmotor instantiated for both the left and right motors for independent control of each wheel speed. The motors use the selected mode to apply duty cycle, angular velocity, or linear velocity control to both the left and right motors individually. Ultimately the course implementations mostly use angular velocity control and the stop mode to set the effort (duty cycle) to 0 and disable the motors. As established in figure 8, each individual motor state passes through idle before moving to a new state. Additionally, a shared stop latch from the bump sensor share (not GARRAGE_TRAVERSE) overrides normal behavior and goes directly to the stop state.</p>
+  <h3>Supporting tasks:</h3>
+  <img src="media/supporting-tasks.png" alt="Figure 9: Combination of TaskIMU, Task_B1, TaskBump, and Task_Sensor diagrams.">
+  <p>Figure 9: Combination of TaskIMU, Task_B1, TaskBump, and Task_Sensor diagrams.</p>
+  <h3>TaskSensor:</h3>
+  <p>Tasksensor reads the reflectance array and from their calculates the line centroid. Then the line following in Task Maneiver uses this information to adjust the wheel speed targets and controll the romi to be centered over the line.</p>
+  <h3>TaskIMU:</h3>
+  <p>The IMU sensor read from the BNO55 heading and yaw angle to abstain the yaw rate (per second). There are shared through the main. The heading is then primarily used in the final course implementation to turn at an angle and to adjust blind driving.</p>
+  <h3>TaskBump:</h3>
+  <p>The bump task debounces 6 contact switches that are mounted at the front of the room. The three sensors on the right are connected and use only one GPIO. The same is true for the left sensors. Ultimately these bump sensors utilize just two Nucleo GPIOs. During the garage traverse, contact is published through a bump share to indicate to the task course to move on to the next required steps to exit the garage. Everywhere else in the course, bump contact sets a stop latch, which interrupts all scheduled tasks and stops the motors. This is implemented for testing safety.</p>
+  <h3>TaskButton</h3>
+  <p>The button task debounces the Nucleo B1 user button and publishes a start_event flag, which initiates the start_event flag, which moves the task course into the prelane state. The task also initiates a reset when the user button is held for at least 2 seconds. Thai allows for a rerun of the course after a stop latch has been initiated.</p>
+  <h2>Demonstration Videos</h2>
+  <h3>Official run</h3>
+  <!-- Add the recording and your description here. -->
+  <!-- <video controls src="media/official-run.mp4"></video> -->
+  <h3>Additional trials</h3>
+  <!-- <video controls src="media/trial-1.mp4"></video> -->
+  <!-- <video controls src="media/trial-2.mp4"></video> -->
+</body>
+</html>
